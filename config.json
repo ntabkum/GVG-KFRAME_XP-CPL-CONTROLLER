@@ -1,0 +1,19 @@
+{
+  "ip": "127.0.0.1",
+  "version": "20.1.1",
+  "suite": 1,
+  "fps": 29.97,
+  "name": "NTv2",
+  "live": false,
+  "ws_host": "0.0.0.0",
+  "ws_port": 8765,
+  "open_ui": true,
+  "ui_file": "WEB_UI30.12.html",
+  "ports": "",
+  "aux_sub": true,
+  "aux_sub_pid": 4170,
+  "log_rx": false,
+  "log_file": "",
+  "shutdown_on_ui_close": true,
+  "ui_close_grace_s": 6.0
+}
