@@ -1,7 +1,7 @@
 # NTv2 — Universal GVG K-Frame CPL Bridge (`V100`)
 
 A Python WebSocket-to-UDP bridge for Grass Valley (GVG) K-Frame video switchers (compatible with firmware `14.7.1` – `20.1.1`). It implements the full GVG UDP handshake, dynamic port negotiation, heartbeat supervision, and real-time TCP ETP tally parsing.
-Serial 422 Editor mode is for future implementation.
+
 ---
 
 ## Features
