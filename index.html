@@ -1070,11 +1070,12 @@
     .frame-lamp { min-width: 122px; padding: 0 10px; font-size: 0.74rem; cursor: pointer; border: 1px solid #ff5252; background: #b71c1c; color: #fff; }
     .frame-lamp[data-state="ok"] { background: #1b5e20; border-color: #66bb6a; }
     .frame-lamp[data-state="warn"] { background: #e65100; border-color: #ffb74d; }
+    .frame-lamp[data-state="dry"], .frame-lamp[data-state="idle"] { background: var(--s-btn, #444); border-color: #777; color: #aaa; }
+    .frame-lamp[data-state="dry"] { color: #ffeb3b; animation: dryRunBlink 1s steps(1, end) infinite; }
+    @keyframes dryRunBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
     .top-clock { min-width: 108px; background: #000; color: var(--accent-cyan); border: 1px solid var(--border-color); font-size: 1.05rem; }
     .transport-bar .take-main { font-size: 0.95rem; padding: 7px 28px; }
 
-    /* IP CPL connection fields: fixed widths, no stretching (matches Hardware / Settings) */
-    #tabIpCpl > .panel:first-child .settings-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 270px)); }
 
     /* SETTINGS TAB: same two-column layout and form grid as the Hardware tab */
     .hw-form input[type="number"] { width: 100%; max-width: 150px; }
@@ -1167,8 +1168,12 @@
         </div>
       </div>
       <div class="topbar-group">
-        <span class="topbar-label">Frame link</span>
-        <button type="button" id="topFrameLamp" class="frame-lamp" data-state="bad" onclick="switchViewTab('ipcpl')" title="Open IP CPL Control">OFFLINE</button>
+        <span class="topbar-label">GVG Bridge</span>
+        <span id="ipBridgeWsBadge" class="trigger-badge disabled" style="cursor:pointer; white-space:nowrap;" onclick="connectCplBridgeSocket()" title="Connection from this page to the GVG bridge program (GVG_CPL_V2_1.py). Click to reconnect.">GVG BRIDGE DISCONNECTED</span>
+      </div>
+      <div class="topbar-group">
+        <span class="topbar-label">GVG Switcher</span>
+        <button type="button" id="topFrameLamp" class="frame-lamp" data-state="bad" onclick="switchViewTab('ipcpl')" title="Open GVG Switcher">OFFLINE</button>
       </div>
       <div class="topbar-group">
         <span class="topbar-label">Time of day</span>
@@ -1190,7 +1195,7 @@
     <button class="btn btn-add" onclick="createNewPlaylistTab()" style="padding:4px 8px; font-size:0.75rem;">＋ NEW SONG / PLAYLIST</button>
     <div style="width:1px; height:20px; background:var(--s-btn, #444); margin:0 4px;"></div>
     <button class="tab-btn" id="tabAudioBtn" onclick="switchViewTab('audio')">🎛 HARDWARE & TIMECODE SETTINGS</button>
-    <button class="tab-btn" id="tabIpCplBtn" onclick="switchViewTab('ipcpl')">🌐 IP CPL CONTROL</button>
+    <button class="tab-btn" id="tabIpCplBtn" onclick="switchViewTab('ipcpl')">🌐 GVG SWITCHER</button>
     <button class="tab-btn" id="tabSettingsBtn" onclick="switchViewTab('settings')">⚙️ SETTINGS</button>
   </div>
 
@@ -1639,56 +1644,14 @@
 
     <!-- IP CPL CONTROL PANEL & MACRO CONTROL -->
     <div class="tab-content" id="tabIpCpl">
-      <div class="panel">
-        <div class="panel-title">
-          <span>🌐 Grass Valley K-Frame CPL TCP/IP Protocol Bridge (นวปฎล GVG Bridge v2.0)</span>
-          <span id="ipBridgeWsBadge" class="trigger-badge disabled">WS DISCONNECTED</span>
-        </div>
-
-        <div class="settings-grid">
-          <div class="setting-item">
-            <span class="setting-label">WEBSOCKET BRIDGE URL:</span>
-            <input type="text" id="cplWsUrlInput" class="setting-input" value="ws://localhost:8765" placeholder="ws://localhost:8765">
-          </div>
-          <div class="setting-item">
-            <span class="setting-label">FRAME IP ADDRESS:</span>
-            <input type="text" id="cplFrameIpInput" class="setting-input" value="10.1.32.10" placeholder="10.1.32.10">
-          </div>
-          <div class="setting-item">
-            <span class="setting-label">CPL PORT / TALLY PORT (LOCKED):</span>
-            <div style="display:flex; gap:6px;">
-              <input type="number" id="cplPortInput" class="setting-input locked-field" value="6130" style="width:50%;" disabled readonly tabindex="-1" title="Locked: local UDP port of the V14 session, set by the bridge from the selected suite">
-              <input type="number" id="tallyPortInput" class="setting-input locked-field" value="2012" style="width:50%;" disabled readonly tabindex="-1" title="Locked: tally port is fixed by the bridge">
-            </div>
-          </div>
-          <div class="setting-item">
-            <span class="setting-label">TARGET SUITE:</span>
-            <select id="cplSuiteSelect" class="setting-select" onchange="onCplSuiteChanged()">
-              <option value="1" selected>Suite 1</option>
-              <option value="2">Suite 2</option>
-              <option value="3">Suite 3</option>
-              <option value="4">Suite 4</option>
-            </select>
-          </div>
-          <div class="setting-item">
-            <span class="setting-label">SWITCHER FRAME RATE (RATES S:FF):</span>
-            <select id="switcherFpsSelect" class="setting-select" onchange="onSwitcherFpsChanged()"
-                    title="Frame rate used to turn S:FF rates into the seconds the frame wants. Sent to the bridge when changed and on connect.">
-              <option value="auto" selected>Follow timecode FPS</option>
-              <option value="24">24 FPS</option>
-              <option value="25">25 FPS</option>
-              <option value="30">30 FPS</option>
-              <option value="50">50 FPS</option>
-              <option value="60">60 FPS</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px; margin-top:8px;">
-          <button class="btn btn-audio" style="height:36px;" onclick="connectCplBridgeSocket()">🔌 CONNECT TO CPL BRIDGE</button>
-          <button class="btn btn-bpm" style="width:200px; height:36px;" onclick="sendBridgeTargetConfig()">⚙️ APPLY CONFIG </button>
-        </div>
-        <div id="frameLinkBadge" style="margin-top:8px; padding:5px 10px; border-radius:4px; font-size:0.75rem; font-weight:700; letter-spacing:0.5px; background:var(--s-btn, #333); color:#aaa;">FRAME LINK: waiting for bridge...</div>
+      <!-- Connection state holders (no visible UI): the script reads/writes these. Frame IP, suite and ports are edited in
+           Settings (config.json); the bridge connection is automatic and shown by the GVG SWITCHER badge in the top bar. -->
+      <div id="cplHiddenState" style="display:none;">
+        <input type="text" id="cplWsUrlInput" value="ws://localhost:8765">
+        <input type="text" id="cplFrameIpInput" value="10.1.32.10">
+        <input type="number" id="cplPortInput" value="6130" disabled readonly>
+        <input type="number" id="tallyPortInput" value="2012" disabled readonly>
+        <select id="cplSuiteSelect"><option value="1" selected>Suite 1</option><option value="2">Suite 2</option><option value="3">Suite 3</option><option value="4">Suite 4</option></select>
       </div>
 
       <!-- IP Crosspoint Control -->
@@ -1866,6 +1829,8 @@
               <select id="cfg_suite" class="setting-select"> <option value="1">Suite 1</option><option value="2">Suite 2</option> <option value="3">Suite 3</option><option value="4">Suite 4</option> </select>
               <span class="hw-label">FPS (transition rate)</span>
               <select id="cfg_fps" class="setting-select"> <option value="24">24</option><option value="25">25</option> <option value="29.97">29.97</option><option value="30">30</option> <option value="50">50</option><option value="59.94">59.94</option><option value="60">60</option> </select>
+              <span class="hw-label">Switcher rate FPS (S:FF)</span>
+              <select id="switcherFpsSelect" class="setting-select" onchange="onSwitcherFpsChanged()" title="Frame rate used to turn S:FF rates into the seconds the frame wants. Sent to the bridge when changed and on connect."> <option value="auto" selected>Follow timecode FPS</option><option value="24">24 FPS</option><option value="25">25 FPS</option><option value="30">30 FPS</option><option value="50">50 FPS</option><option value="60">60 FPS</option> </select>
               <span class="hw-label">Panel name in frame</span>
               <input type="text" id="cfg_name" class="setting-input" maxlength="24" placeholder="NTv2">
               <span class="hw-label">Mode</span>
@@ -1885,6 +1850,10 @@
               <select id="cfg_open_ui" class="setting-select"> <option value="true">Yes</option><option value="false">No</option> </select>
               <span class="hw-label">UI window (Chrome)</span>
               <select id="cfg_ui_window" class="setting-select"> <option value="app">App window (no address bar)</option><option value="fullscreen">App window, full screen</option><option value="tab">Normal browser tab</option> </select>
+              <span class="hw-label">Remote recordist port</span>
+              <input type="number" id="cfg_remote_port" class="setting-input" min="0" max="65535" placeholder="8080" title="Port of the recordist web page on the LAN. 0 = do not serve it. Applied by SAVE &amp; APPLY (restarts the bridge).">
+              <span class="hw-label">Remote recordist PIN</span>
+              <input type="text" id="cfg_remote_pin" class="setting-input" maxlength="32" placeholder="empty = random each start" autocomplete="off" title="4-32 letters or digits. Empty = a new random 6-digit PIN every time the bridge starts.">
               <span class="hw-label">Web UI file</span>
               <input type="text" id="cfg_ui_file" class="setting-input" placeholder="WEB_UI30.12.html">
               <span class="hw-label">Shut down on UI close</span>
@@ -4253,7 +4222,7 @@
     let sourceSyncTimer = null;
     function syncSourceNamesFromFrame() {
       if (!bridgeWs || bridgeWs.readyState !== WebSocket.OPEN) {
-        showAlert("SYNC NOT POSSIBLE: the bridge is not connected (IP CPL Control > CONNECT TO CPL BRIDGE).");
+        showAlert("SYNC NOT POSSIBLE: the bridge is not connected (click the GVG BRIDGE badge in the top bar to reconnect).");
         return;
       }
       const btn = document.getElementById('syncSourceNamesBtn');
@@ -6257,8 +6226,8 @@
 
       if (msg.action === 'hello') return;
       if (msg.action === 'shutdown_bridge') {
-        setFrameLinkBadge('bridge shut down - start GVG_CPL_V2.1.py to reconnect', 'bad');
-        setCfgStatus('Bridge shut down. Start GVG_CPL_V2.1.py again, then press CONNECT TO CPL BRIDGE.', 'bad');
+        setFrameLinkBadge('bridge shut down - start GVG_CPL_V2.1.py to reconnect', 'idle'); bridgeLive = null;
+        setCfgStatus('Bridge shut down. Start GVG_CPL_V2.1.py again, then click the GVG BRIDGE badge in the top bar to reconnect.', 'bad');
         showAlert('Bridge is shutting down - all sockets closed.', true);
         return;
       }
@@ -6595,20 +6564,23 @@
     }
 
     /* Persistent FRAME LINK badge: the operator must always see whether commands can reach the frame */
+    let bridgeLive = null;   // true/false once the bridge has said whether it was started live; null = unknown
     function setFrameLinkBadge(text, state) {
       const el = document.getElementById('frameLinkBadge');
-      if (!el) return;
-      const colors = { ok: ['#1b5e20', '#c8e6c9'], warn: ['#e65100', '#ffe0b2'], bad: ['#b71c1c', '#ffcdd2'], idle: ['#333', '#aaa'] };
-      const c = colors[state] || colors.idle;
-      el.style.background = c[0]; el.style.color = c[1];
-      el.innerText = 'FRAME LINK: ' + text;
+      if (el) {
+        const colors = { ok: ['#1b5e20', '#c8e6c9'], warn: ['#e65100', '#ffe0b2'], bad: ['#b71c1c', '#ffcdd2'], idle: ['#333', '#aaa'] };
+        const c = colors[state] || colors.idle;
+        el.style.background = c[0]; el.style.color = c[1];
+        el.innerText = 'FRAME LINK: ' + text;
+      }
       const lamp = document.getElementById('topFrameLamp');
       if (lamp) {
+        // GVG Switcher lamp: green/red = real frame state (live bridge only), gray = DRY-RUN or unknown (no bridge)
         const dry = text.startsWith('DRY-RUN');
-        lamp.dataset.state = dry ? 'warn' : state;
-        lamp.innerText = dry ? 'DRY-RUN' : ({ ok: 'CONNECTED', warn: 'CONNECTING', bad: 'OFFLINE' }[state] || 'IDLE');
-        if (!dry && text.startsWith('DISCONNECTED')) lamp.innerText = 'DISCONNECTED';
-        lamp.title = text + ' (click for IP CPL Control)';
+        const st = dry ? 'dry' : state;
+        lamp.dataset.state = st;
+        lamp.innerText = { ok: 'CONNECTED', warn: 'CONNECTING', bad: 'DISCONNECTED', dry: 'DRY-RUN', idle: 'UNKNOWN' }[st] || 'UNKNOWN';
+        lamp.title = 'GVG switcher: ' + text + ' (click to open GVG Switcher)';
       }
     }
 
@@ -6617,6 +6589,7 @@
       const logBox = document.getElementById('cplLogBox');
       if (logBox) logBox.innerText = `[FRAME ${t}] suite ${msg.suite}: ${msg.message}\n` + logBox.innerText.slice(0, 2000);
 
+      if (bridgeLive === false) return;   // DRY-RUN: the lamp stays gray, there is no real frame session
       if (t === 'CONNECTED') {
         setFrameLinkBadge(`CONNECTED - Suite ${msg.suite} (${msg.ip})`, 'ok');
         showAlert(`Frame CONNECTED on Suite ${msg.suite} (${msg.ip}). Commands are live.`, true);
@@ -6628,14 +6601,15 @@
         setFrameLinkBadge(`ERROR - ${msg.message}`, 'bad');
         showAlert(`Frame connection error: ${msg.message}`);
       } else if (t === 'DISCONNECTED') {
-        setFrameLinkBadge(`DISCONNECTED - Suite ${msg.suite}`, 'warn');
+        setFrameLinkBadge(`DISCONNECTED - Suite ${msg.suite}`, 'bad');
       } else if (t === 'CONNECTING' || t === 'HANDSHAKE_COMPLETE') {
         setFrameLinkBadge(`${t === 'CONNECTING' ? 'connecting' : 'handshake done, waiting for heartbeat'} - Suite ${msg.suite}`, 'warn');
       }
     }
 
     function handleBridgeConfigEvent(msg) {
-      if (msg.live === false) setFrameLinkBadge('DRY-RUN (bridge not started with --live) - nothing is sent to the frame', 'bad');
+      bridgeLive = (msg.live === undefined) ? bridgeLive : !!msg.live;
+      if (msg.live === false) setFrameLinkBadge('DRY-RUN (bridge not started with --live) - nothing is sent to the frame', 'dry');
       else if (msg.connected) setFrameLinkBadge(`CONNECTED - Suite ${msg.suite} (${msg.ip})`, 'ok');
       else if (msg.live) setFrameLinkBadge(`connecting (handshake stage ${msg.stage || 0}/9) - Suite ${msg.suite}`, 'warn');
       const suiteSel = document.getElementById('cplSuiteSelect');
@@ -6676,14 +6650,14 @@
         try { old.close(); } catch (e) {}
       }
       badge.className = "trigger-badge disabled";
-      badge.innerText = "WS CONNECTING...";
+      badge.innerText = "GVG BRIDGE CONNECTING...";
 
       let ws;
       try {
         ws = new WebSocket(url);
       } catch (err) {
-        badge.innerText = "WS DISCONNECTED";
-        setFrameLinkBadge(`bad bridge URL "${url}"`, 'bad');
+        badge.innerText = "GVG BRIDGE DISCONNECTED";
+        setFrameLinkBadge(`bad bridge URL "${url}"`, 'idle');
         showAlert(`Bridge Error: ${err.message}`);
         return;
       }
@@ -6695,7 +6669,7 @@
         remoteInfo = null;
         updateRemoteRecordistButton();
         badge.className = "trigger-badge fired";
-        badge.innerText = "WS CONNECTED";
+        badge.innerText = "GVG BRIDGE CONNECTED";
         fpsSyncPending = true;
         startRemoteRecordistTelemetry();
         showAlert("Connected to CPL Bridge! Live K-Frame Tally & Remote Recordist active.", true);
@@ -6707,15 +6681,16 @@
       ws.onclose = () => {
         if (bridgeWs !== ws) return;
         badge.className = "trigger-badge disabled";
-        badge.innerText = "WS DISCONNECTED";
+        badge.innerText = "GVG BRIDGE DISCONNECTED";
+        bridgeLive = null;
         // The frame-link state came from the bridge; without the bridge it is unknown and nothing reaches the frame.
         if (opened && appConfigPending) {
           setFrameLinkBadge('bridge restarting with the new config...', 'warn');
         } else if (opened) {
-          setFrameLinkBadge('bridge connection LOST - nothing reaches the frame (press CONNECT TO CPL BRIDGE)', 'bad');
+          setFrameLinkBadge('bridge connection LOST - nothing reaches the frame (click the GVG BRIDGE badge in the top bar to reconnect)', 'idle');
           showAlert(`Lost connection to the CPL bridge (${url}). Commands are NOT reaching the frame.`);
         } else {
-          setFrameLinkBadge(`cannot reach the bridge at ${url} - is it running?`, 'bad');
+          setFrameLinkBadge(`cannot reach the bridge at ${url} - is it running?`, 'idle');
           if (!isRetry) showAlert(`Could not connect to the CPL bridge at ${url}. Is the bridge running?`);
         }
         scheduleBridgeReconnect();
@@ -6952,7 +6927,7 @@
     /* BRIDGE SETTINGS (config.json): read from / saved by the bridge, which restarts itself on SAVE & APPLY */
     let appConfigDirty = false;
     let appConfigPending = false;
-    const CFG_TEXT = ['ip', 'version', 'name', 'ws_host', 'ui_file', 'ui_window', 'ports', 'log_file'];
+    const CFG_TEXT = ['ip', 'version', 'name', 'ws_host', 'ui_file', 'ui_window', 'ports', 'log_file', 'remote_pin'];
     const CFG_BOOL = ['live', 'open_ui', 'aux_sub', 'log_rx', 'shutdown_on_ui_close'];
 
     function setCfgStatus(text, state) {
@@ -6966,7 +6941,7 @@
 
     function requestAppConfig(force = false) {
       if (!bridgeWs || bridgeWs.readyState !== WebSocket.OPEN) {
-        setCfgStatus('Not connected to the bridge - cannot read config.json (IP CPL CONTROL > CONNECT TO CPL BRIDGE).', 'bad');
+        setCfgStatus('Not connected to the bridge - cannot read config.json (waiting for the GVG BRIDGE connection in the top bar).', 'bad');
         return;
       }
       if (appConfigDirty && !force) return;       // do not overwrite edits the operator has not saved yet
@@ -6987,6 +6962,7 @@
         fps.value = match.value;
       }
       const port = document.getElementById('cfg_ws_port'); if (port) port.value = cfg.ws_port;
+      const rport = document.getElementById('cfg_remote_port'); if (rport) rport.value = cfg.remote_port === undefined || cfg.remote_port === null ? '' : cfg.remote_port;
       const grace = document.getElementById('cfg_ui_close_grace_s'); if (grace) grace.value = cfg.ui_close_grace_s;
       const pid = document.getElementById('cfg_aux_sub_pid');
       if (pid) pid.value = '0x' + Number(cfg.aux_sub_pid).toString(16).toUpperCase();
@@ -7001,6 +6977,8 @@
       cfg.suite = parseInt(document.getElementById('cfg_suite').value, 10);
       cfg.fps = parseFloat(document.getElementById('cfg_fps').value);
       cfg.ws_port = parseInt(document.getElementById('cfg_ws_port').value, 10);
+      const rp = parseInt(document.getElementById('cfg_remote_port').value, 10);
+      cfg.remote_port = Number.isNaN(rp) ? 8080 : rp;
       cfg.ui_close_grace_s = parseFloat(document.getElementById('cfg_ui_close_grace_s').value);
       cfg.aux_sub_pid = document.getElementById('cfg_aux_sub_pid').value.trim();
       return cfg;
