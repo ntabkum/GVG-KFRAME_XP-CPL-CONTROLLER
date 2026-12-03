@@ -8,12 +8,15 @@
   "ws_host": "0.0.0.0",
   "ws_port": 8765,
   "open_ui": true,
-  "ui_file": "index.html",
+  "ui_file": "WEB_UI30.12.html",
   "ports": "",
   "aux_sub": true,
   "aux_sub_pid": 4170,
   "log_rx": false,
   "log_file": "",
   "shutdown_on_ui_close": true,
-  "ui_close_grace_s": 6.0
+  "ui_close_grace_s": 4.0,
+  "ui_window": "app",
+  "remote_port": 8080,
+  "remote_pin": "999999"
 }

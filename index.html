@@ -9,7 +9,7 @@
       var _na = localStorage.getItem('nt_ui_accent'); if (_na) document.documentElement.setAttribute('data-accent', _na);
     } catch (e) {}
   </script>
-  <title>NAVA GVG CPL Switcher Controller v 2.1</title>
+  <title>NAVA GVG CPL Switcher Controller</title>
   <!-- PDF.js library for client-side PDF script conversion -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
   <script>
@@ -1847,6 +1847,8 @@
               <select id="ui_accent" class="setting-select" onchange="setUiPref('accent', this.value)"> <option value="auto">Theme default</option> <option value="cyan">Cyan</option> <option value="green">Green</option> <option value="amber">Amber</option> <option value="magenta">Magenta</option> <option value="blue">Blue</option> </select>
               <span class="hw-label">UI scale</span>
               <select id="ui_scale" class="setting-select" onchange="setUiPref('scale', this.value)"> <option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option> <option value="1">100% (default)</option><option value="1.1">110%</option><option value="1.25">125%</option> <option value="1.5">150%</option><option value="1.75">175%</option> </select>
+              <span class="hw-label">UI scale (detached playlist)</span>
+              <select id="ui_scaleDetached" class="setting-select" onchange="setUiPref('scaleDetached', this.value)"> <option value="0.6">60%</option><option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option> <option value="1">100% (default)</option><option value="1.1">110%</option><option value="1.25">125%</option> <option value="1.5">150%</option><option value="1.75">175%</option><option value="2">200%</option> </select>
               <span class="hw-label">&nbsp;</span>
               <div><button class="btn" onclick="resetUiPrefs()">↺ RESET APPEARANCE</button></div>
             </div>
@@ -5566,6 +5568,16 @@
        whichever playlist tab is selected in the main window. Edits / TAKE / transport inside it act on that playlist. */
     const cueWins = {};          // playlist id -> { win, timer, scale }
 
+    // UI scale used by detached playlist windows (Settings > Appearance > UI scale (detached playlist))
+    function getDetachedScale() {
+      return Math.max(0.6, Math.min(2.2, parseFloat(getUiPref('scaleDetached')) || 1));
+    }
+    function applyDetachedScales() {
+      Object.values(cueWins).forEach(e => {
+        if (e && e.win && !e.win.closed) { e.scale = getDetachedScale(); if (e.applyScale) e.applyScale(); }
+      });
+    }
+
     function getCueWin(plId) {
       const e = cueWins[plId];
       return (e && e.win && !e.win.closed) ? e : null;
@@ -5688,13 +5700,14 @@
       doc.getElementById('cdToolbarHost').appendChild(tbClone);
       doc.getElementById('cdTableHost').appendChild(tcClone);
 
-      const entry = { win: w, timer: null, scale: 1 };
+      const entry = { win: w, timer: null, scale: getDetachedScale() };
       const inPl = (fn) => runInPlaylist(plId, fn);       // everything the window does acts on ITS playlist
       const applyScale = () => {
         const b = w.document.body;
         b.style.zoom = entry.scale === 1 ? '' : String(entry.scale);
         b.style.height = entry.scale === 1 ? '' : (w.innerHeight / entry.scale) + 'px';
       };
+      entry.applyScale = applyScale;
       Object.assign(w, {
         updateCueData: (...a) => inPl(() => updateCueData(...a)),
         updateCueTransDurSF: (...a) => inPl(() => updateCueTransDurSF(...a)),
@@ -5712,6 +5725,7 @@
           if (!w.document.fullscreenElement) el.requestFullscreen().catch(() => {}); else w.document.exitFullscreen().catch(() => {});
         }
       });
+      applyScale();   // start at the saved detached-playlist scale
       w.addEventListener('resize', () => { if (entry.scale !== 1) applyScale(); });
       w.addEventListener('keydown', (e) => {
         if (['INPUT', 'SELECT', 'TEXTAREA'].includes(w.document.activeElement.tagName)) return;
@@ -7036,7 +7050,7 @@
     }
 
     /* APPEARANCE: theme / accent / scale, kept in localStorage of this browser */
-    const UI_PREF_DEFAULTS = { theme: 'dark', accent: 'auto', scale: '1' };
+    const UI_PREF_DEFAULTS = { theme: 'dark', accent: 'auto', scale: '1', scaleDetached: '1' };
     function getUiPref(k) {
       try { return localStorage.getItem('nt_ui_' + k) || UI_PREF_DEFAULTS[k]; } catch (e) { return UI_PREF_DEFAULTS[k]; }
     }
@@ -7048,16 +7062,18 @@
       document.body.style.zoom = scale === 1 ? '' : String(scale);
       // zoom scales the body, so give it the viewport height in its own (unscaled) pixels
       document.body.style.height = scale === 1 ? '' : (window.innerHeight / scale) + 'px';
-      ['theme', 'accent', 'scale'].forEach(k => { const el = document.getElementById('ui_' + k); if (el) el.value = getUiPref(k); });
+      ['theme', 'accent', 'scale', 'scaleDetached'].forEach(k => { const el = document.getElementById('ui_' + k); if (el) el.value = getUiPref(k); });
       try { drawWaveformCanvas(); } catch (e) {}
     }
     function setUiPref(k, v) {
       try { localStorage.setItem('nt_ui_' + k, v); } catch (e) {}
       applyUiPrefs();
+      if (k === 'scaleDetached') applyDetachedScales();   // push the new scale to any detached playlist windows already open
     }
     function resetUiPrefs() {
       try { Object.keys(UI_PREF_DEFAULTS).forEach(k => localStorage.removeItem('nt_ui_' + k)); } catch (e) {}
       applyUiPrefs();
+      applyDetachedScales();
     }
     window.addEventListener('resize', () => { if (getUiPref('scale') !== '1') applyUiPrefs(); });
 
