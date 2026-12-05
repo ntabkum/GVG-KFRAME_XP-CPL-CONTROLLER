@@ -55,13 +55,20 @@
       background: linear-gradient(90deg, var(--accent-cyan) 0, var(--accent-cyan) 35%, transparent 100%);
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge {
-      font-size: 1.15rem; font-weight: 900; font-style: italic; letter-spacing: 1px; color: #08090b;
-      background: var(--accent-cyan); padding: 4px 16px 4px 12px;
-      clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
-    }
+    .brand-logo { display: inline-flex; align-items: center; padding-right: 14px; border-right: 1px solid var(--border-color); }
+    .brand-logo svg { height: 38px; width: auto; display: block; overflow: visible;
+      filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent-cyan) 55%, transparent)); }
+    .brand-logo .logo-samba { display: none; }
+    html[data-logo="samba"] .brand-logo .logo-samba { display: block; }
+    html[data-logo="samba"] .brand-logo > svg:not(.logo-samba) { display: none; }
+    .brand-logo .logo-letters { stroke: var(--accent-cyan); }
+    .brand-logo .logo-rule { stroke: var(--border-color); }
+    .brand-logo .logo-rule-hot { stroke: var(--accent-cyan); }
     .brand h1 { font-size: 0.92rem; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; line-height: 1.25; }
     .brand-sub { font-size: 0.66rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-muted); }
+    .brand { order: 1; }
+    .topbar-clock { order: 2; margin-left: auto; align-items: flex-end; }
+    .topbar-actions { order: 3; flex: 1 1 100%; }
     .topbar-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
     .topbar-group { display: flex; flex-direction: column; gap: 3px; }
     .topbar-group + .topbar-group { border-left: 1px solid var(--border-color); padding-left: 14px; }
@@ -511,6 +518,12 @@
       border-radius: 3px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
+    }
+    /* top-bar GVG Bridge indicator: same size and type as the GVG Switcher lamp and MODE button */
+    #ipBridgeWsBadge {
+      height: 30px; min-width: 122px; padding: 0 10px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center; border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace; font-weight: 900; font-size: 0.74rem; letter-spacing: 1px;
     }
     .trigger-badge.armed { background: #f57c00; color: #000; }
     .trigger-badge.fired { background: #2e7d32; color: #fff; }
@@ -1070,9 +1083,17 @@
     .frame-lamp { min-width: 122px; padding: 0 10px; font-size: 0.74rem; cursor: pointer; border: 1px solid #ff5252; background: #b71c1c; color: #fff; }
     .frame-lamp[data-state="ok"] { background: #1b5e20; border-color: #66bb6a; }
     .frame-lamp[data-state="warn"] { background: #e65100; border-color: #ffb74d; }
+    .mode-toggle { min-width: 112px; }
+    .mode-toggle[data-state="live"] { background: #b71c1c; border-color: #ff5252; color: #fff; }
+    .mode-toggle[data-state="dry"] { background: #ffeb3b; border-color: #ffeb3b; color: #111; font-weight: 900; animation: modeDryBlink 1s steps(1, end) infinite; }
+    @keyframes modeDryBlink {
+      0%, 100% { background: #ffeb3b; border-color: #fff59d; color: #111; box-shadow: 0 0 10px rgba(255, 235, 59, 0.75); }
+      50% { background: var(--s-btn, #444); border-color: #ffeb3b; color: #ffeb3b; box-shadow: none; }
+    }
+    .mode-toggle[data-state="idle"] { opacity: 0.6; cursor: not-allowed; }
+    .mode-toggle[data-state="busy"] { background: #e65100; border-color: #ffb74d; color: #fff; cursor: wait; }
     .frame-lamp[data-state="dry"], .frame-lamp[data-state="idle"] { background: var(--s-btn, #444); border-color: #777; color: #aaa; }
-    .frame-lamp[data-state="dry"] { color: #ffeb3b; animation: dryRunBlink 1s steps(1, end) infinite; }
-    @keyframes dryRunBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+    .frame-lamp[data-state="dry"] { color: #aaa; }
     .top-clock { min-width: 108px; background: #000; color: var(--accent-cyan); border: 1px solid var(--border-color); font-size: 1.05rem; }
     .transport-bar .take-main { font-size: 0.95rem; padding: 7px 28px; }
 
@@ -1140,11 +1161,41 @@
   <!-- Header Control Bar -->
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">NT</span>
+      <span class="brand-logo" id="brandLogo" role="img" aria-label="NAVA">
+        <svg viewBox="0 0 136 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="logo-letters" fill="none" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square">
+            <path d="M5 30V6L27 30V6"/>
+            <path d="M36 30L49 6L62 30"/>
+            <path d="M70 6L83 30L96 6"/>
+            <path d="M104 30L117 6L130 30"/>
+            <path d="M43 22H55" stroke-width="1.4" opacity="0.7"/>
+            <path d="M110 22H124" stroke-width="1.4" opacity="0.7"/>
+          </g>
+          <line class="logo-rule" x1="5" y1="36" x2="130" y2="36" stroke-width="1"/>
+          <line class="logo-rule-hot" x1="5" y1="36" x2="40" y2="36" stroke-width="2"/>
+        </svg>
+        <svg class="logo-samba" viewBox="0 0 161 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="logo-letters" fill="none" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square">
+            <path d="M25 6H5V18H25V30H5"/>
+            <path d="M34 30L47 6L60 30"/>
+            <path d="M68 30V6L81 20L94 6V30"/>
+            <path d="M102 30V6H117L122 11V13L117 18H102M117 18L122 23V25L117 30H102"/>
+            <path d="M130 30L143 6L156 30"/>
+            <path d="M41 22H53" stroke-width="1.4" opacity="0.7"/>
+            <path d="M137 22H149" stroke-width="1.4" opacity="0.7"/>
+          </g>
+          <line class="logo-rule" x1="5" y1="36" x2="156" y2="36" stroke-width="1"/>
+          <line class="logo-rule-hot" x1="5" y1="36" x2="40" y2="36" stroke-width="2"/>
+        </svg>
+      </span>
       <div>
         <h1>Switcher Controller</h1>
         <div class="brand-sub">32-Source &middot; 48 Aux - 999 Macro Recall </div>
       </div>
+    </div>
+    <div class="topbar-group topbar-clock">
+      <span class="topbar-label">Time of day</span>
+      <span id="topClock" class="top-clock">--:--:--</span>
     </div>
     <div class="topbar-actions">
       <div class="topbar-group">
@@ -1176,8 +1227,8 @@
         <button type="button" id="topFrameLamp" class="frame-lamp" data-state="bad" onclick="switchViewTab('ipcpl')" title="Open GVG Switcher">OFFLINE</button>
       </div>
       <div class="topbar-group">
-        <span class="topbar-label">Time of day</span>
-        <span id="topClock" class="top-clock">--:--:--</span>
+        <span class="topbar-label">Mode</span>
+        <button type="button" id="topLiveToggle" class="frame-lamp mode-toggle" data-state="idle" onclick="toggleLiveMode()" title="Click to switch between LIVE and DRY-RUN">MODE: ?</button>
       </div>
       <input type="file" id="projectFileInput" accept=".NT,.json" onchange="loadProjectFromFile(this.files[0]); this.value='';">
       <input type="file" id="scriptInput" accept=".pdf,.html,.htm" onchange="parseScriptFile(this.files[0]); this.value='';">
@@ -1675,14 +1726,14 @@
         <div class="virtual-switcher-container">
           <div class="bus-bar">
             <div class="bus-header">
-              <span class="bus-label" style="color:var(--accent-red);">🔴 PGM (BUS A - SOURCES 1-32)</span>
+              <span class="bus-label" id="ipPgmBusLabel" style="color:var(--accent-red);">🔴 PGM (BUS A - SOURCES 1-32)</span>
             </div>
             <div class="bus-btn-grid" id="ipPgmBusGroup"></div>
           </div>
 
           <div class="bus-bar">
             <div class="bus-header">
-              <span class="bus-label" style="color:var(--accent-amber);">🟡 PVW (BUS B - SOURCES 1-32)</span>
+              <span class="bus-label" id="ipPvwBusLabel" style="color:var(--accent-amber);">🟡 PVW (BUS B - SOURCES 1-32)</span>
             </div>
             <div class="bus-btn-grid" id="ipPvwBusGroup"></div>
           </div>
@@ -1808,6 +1859,8 @@
               <select id="ui_theme" class="setting-select" onchange="setUiPref('theme', this.value)"> <option value="dark">Dark (default)</option> <option value="light">Light</option> <option value="high-contrast">High contrast</option> <optgroup label="Broadcast"> <option value="studio-navy">Studio Navy</option> <option value="graphite">Switcher Graphite</option> <option value="crimson">Primetime Crimson</option> <option value="mcr-teal">Master Control Teal</option> </optgroup> </select>
               <span class="hw-label">Accent colour</span>
               <select id="ui_accent" class="setting-select" onchange="setUiPref('accent', this.value)"> <option value="auto">Theme default</option> <option value="cyan">Cyan</option> <option value="green">Green</option> <option value="amber">Amber</option> <option value="magenta">Magenta</option> <option value="blue">Blue</option> </select>
+              <span class="hw-label">Logo</span>
+              <select id="ui_logo" class="setting-select" onchange="setUiPref('logo', this.value)"> <option value="nava">NAVA (default)</option> <option value="samba">SAMBA</option> </select>
               <span class="hw-label">UI scale</span>
               <select id="ui_scale" class="setting-select" onchange="setUiPref('scale', this.value)"> <option value="0.7">70%</option><option value="0.8">80%</option><option value="0.9">90%</option> <option value="1">100% (default)</option><option value="1.1">110%</option><option value="1.25">125%</option> <option value="1.5">150%</option><option value="1.75">175%</option> </select>
               <span class="hw-label">UI scale (detached playlist)</span>
@@ -1887,7 +1940,7 @@
             <div class="hw-row">
               <button class="btn btn-add" onclick="saveAndApplyAppConfig()">💾 SAVE &amp; APPLY (RESTART BRIDGE)</button>
               <button class="btn btn-bpm" onclick="requestAppConfig(true)">🔄 RELOAD FROM config.json</button>
-              <button class="btn btn-stop" onclick="shutdownBridge()">⏻ SHUT DOWN BRIDGE</button>
+              <button class="btn btn-stop" onclick="shutdownBridge()" title="Shuts down the bridge and closes this UI window">⏻ SHUTDOWN</button>
             </div>
             <div id="cfgStatusLine" style="line-height:1.4; padding:5px 10px; border-radius:4px; font-size:0.75rem; font-weight:700; background:var(--s-btn, #333); color:#aaa;">
           Connect to the bridge to load config.json. SAVE &amp; APPLY writes config.json and restarts the bridge (the frame session re-connects, which takes a few seconds). Changing the WebSocket port makes this page reconnect to the new port automatically.
@@ -2059,7 +2112,7 @@
       const me = getSelectedMe();
       const keyer = selectedKeyerForRate();
       sendKeyerRate(me, keyer, frames);
-      showAlert(`KEY ${keyer} rate ${fmtSF(frames)} sent to ${IP_ME_NAMES[me] || 'M/E'}`, true);
+      /* green success banner removed (errors still show) */
     }
 
     /* SWITCHER FRAME RATE: the fps behind every S:FF rate. "auto" follows the timecode FPS select;
@@ -2176,8 +2229,7 @@
       lastAuxSend = { aux: aux, prev: auxState[aux] };
       sendCplBridgeJson({ action: "aux", aux: aux, source: src });
       auxState[aux] = src;
-      renderAuxBus();
-      showAlert(`AUX ${aux} <- ${getAuxSourceName(src)} (#${src}) sent`, true);
+      renderAuxBus();   // no banner on a successful AUX route; the highlighted button shows the selection
     }
     function routeAuxCustom() {
       const el = document.getElementById('auxCustomSrc');
@@ -2231,7 +2283,7 @@
       }
       const me = getSelectedMe();
       sendAutoTransRate(me, frames);
-      showAlert(`Auto Trans rate ${fmtSF(frames)} sent to ${IP_ME_NAMES[me] || 'M/E'}`, true);
+      /* green success banner removed (errors still show) */
     }
 
     function getTypeMacroNumber(transType) {
@@ -2279,7 +2331,7 @@
 
       videoMirrorPopupWin = window.open('', 'NT_Video_Mirror', 'width=960,height=580,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
       if (!videoMirrorPopupWin) {
-        return showAlert("Pop-up blocked by browser! Please allow pop-ups for NT.");
+        return showAlert("Pop-up blocked by browser! Please allow pop-ups for NAVA.");
       }
 
       const doc = videoMirrorPopupWin.document;
@@ -2288,7 +2340,7 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>NT - Live Playlist Video Mirror</title>
+  <title>NAVA - Live Playlist Video Mirror</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     html, body {
@@ -2362,7 +2414,7 @@
     <div id="mirrorEmptyMsg" class="empty-msg">Waiting for Playlist Video...</div>
   </div>
   <div class="mirror-hud-bar">
-    <div id="mirrorPlaylistLabel" style="color:#aaa; font-weight:bold;">NT VIDEO MIRROR</div>
+    <div id="mirrorPlaylistLabel" style="color:#aaa; font-weight:bold;">NAVA VIDEO MIRROR</div>
     <div id="mirrorTcLabel" class="mirror-tc">00:00:00:00</div>
     <button class="fs-btn" onclick="toggleMirrorFullscreen()">⛶ FULLSCREEN</button>
   </div>
@@ -3967,7 +4019,7 @@
     /* SAVE & LOAD PROJECT TO/FROM LOCAL PC FILE WITH NATIVE FILE BROWSER */
     async function saveProjectToFile() {
       const activePl = getActivePlaylist();
-      const defaultFileName = (activePl ? activePl.name.replace(/[^a-z0-9_-]/gi, '_') : 'NT_Project') + '.NT';
+      const defaultFileName = (activePl ? activePl.name.replace(/[^a-z0-9_-]/gi, '_') : 'NAVA_Project') + '.NT';
 
       const projectData = {
         version: "1.1",
@@ -4028,7 +4080,7 @@
             suggestedName: defaultFileName,
             types: [
               {
-                description: 'NT Project File (.NT)',
+                description: 'NAVA Project File (.NT)',
                 accept: { 'application/json': ['.NT', '.json'] }
               }
             ]
@@ -4243,7 +4295,7 @@
     function applyFrameSourceNames(msg) {
       finishSourceSync();
       if (msg.status === 'ignored') {
-        showAlert("SYNC TO FRAME: this bridge does not support source names yet - run the updated GVG_CPL_V2.1.py.");
+        showAlert("SYNC TO FRAME: this bridge does not support source names yet - run the updated GVG_CPL_V2.2.py.");
         return;
       }
       if (msg.status !== 'success') {
@@ -5097,7 +5149,7 @@
       renderCueTable();
       scrollSelectedCueIntoView();
       updateBroadcastHUD();
-      showAlert(`TAKE: Cue ${currentCue.num} (${currentCue.camera}) Live!`, true);
+      /* green success banner removed (errors still show) */
 
       if (currentCue.trans === 'AUTO') {
         sendCplBridgeJson({ action: "crosspoint", me: me, bus: "pvw", source: currentPgmCam });
@@ -5598,14 +5650,14 @@
       if (existing) { existing.win.focus(); return; }
 
       const w = window.open('', 'NT_Cue_' + plId, 'width=1320,height=780,menubar=no,toolbar=no,location=no,status=no,resizable=yes');
-      if (!w) return showAlert("Pop-up blocked by browser! Please allow pop-ups for NT.");
+      if (!w) return showAlert("Pop-up blocked by browser! Please allow pop-ups for NAVA.");
       const doc = w.document;
       doc.open();
       doc.write(`<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>NT - Cue List</title>
+<title>NAVA - Cue List</title>
 <style id="cdBase"></style>
 <style>
   .cd-strip { display:flex; gap:10px; align-items:stretch; flex-wrap:wrap; flex-shrink:0; margin-bottom:8px; }
@@ -5745,7 +5797,7 @@
       } else set('cdBeat', 'BEAT: 0 (m.1.1)');
       set('cdTitle', `${pl.name} - Cue List`);
       set('cdTrack', `Video: ${pl.audioFileName}`);
-      if (d.title !== `NT - ${pl.name}`) d.title = `NT - ${pl.name}`;
+      if (d.title !== `NAVA - ${pl.name}`) d.title = `NAVA - ${pl.name}`;
       const cdPlay = d.getElementById('cdPlay');
       if (cdPlay) {
         set('cdPlay', pl.isPlaying ? 'PAUSE' : 'PLAY');
@@ -5929,7 +5981,25 @@
       }
     }
 
+    /* Bus titles follow TARGET M/E: "M/E 2 (BUS A ...)". The words PGM / PVW are only used on the PGM/PST bank. */
+    function updateIpBusLabels() {
+      const sel = document.getElementById('cplMeTargetSelect');
+      const pgm = document.getElementById('ipPgmBusLabel');
+      const pvw = document.getElementById('ipPvwBusLabel');
+      if (!sel || !pgm || !pvw) return;
+      const me = parseInt(sel.value, 10) || 0;
+      if (me === 3) {
+        pgm.innerText = '🔴 PGM (BUS A - SOURCES 1-32)';
+        pvw.innerText = '🟡 PVW (BUS B - SOURCES 1-32)';
+      } else {
+        const name = (typeof IP_ME_NAMES !== 'undefined' && IP_ME_NAMES[me]) || `M/E ${me + 1}`;
+        pgm.innerText = `🔴 ${name} (BUS A - SOURCES 1-32)`;
+        pvw.innerText = `🟡 ${name} (BUS B - SOURCES 1-32)`;
+      }
+    }
+
     function renderIpCplBuses() {
+      updateIpBusLabels();
       const pgmGroup = document.getElementById('ipPgmBusGroup');
       const pvwGroup = document.getElementById('ipPvwBusGroup');
       if (typeof renderAuxBus === 'function') renderAuxBus();
@@ -6002,7 +6072,7 @@
         return;
       }
       sendCplBridgeJson({ action: "macro", macro: n });
-      showAlert(`Fired K-Frame Macro #${n}`, true);
+      /* green success banner removed (errors still show) */
     }
 
     /* KEYERS 1-8 per M/E: on/off is a real bridge command (verified against panel captures for M/E 1-4, keyers 1-4;
@@ -6032,7 +6102,7 @@
       keyArr(me)[n - 1] = state;
       lastKeyerSendTs = Date.now();
       refreshKeyerButtons();
-      showAlert(`KEY ${n} ${state ? 'ON' : 'OFF'} sent (${IP_ME_NAMES[me] || 'M/E ' + (me + 1)})`, true);
+      /* green success banner removed (errors still show) */
       // Ask the bridge for its state; applyKeyerSnapshot() corrects the buttons if it disagrees (e.g. a command was refused).
       setTimeout(() => sendCplBridgeJson({ action: "status", me: me }), 800);
     }
@@ -6213,7 +6283,7 @@
         return;
       }
 
-      // Handle Remote Recordist commands relayed over the LAN by GVG_CPL_V2.1.py
+      // Handle Remote Recordist commands relayed over the LAN by GVG_CPL_V2.2.py
       if (msg.event === 'remote_info') {
         remoteInfo = msg;
         updateRemoteRecordistButton();
@@ -6226,9 +6296,16 @@
 
       if (msg.action === 'hello') return;
       if (msg.action === 'shutdown_bridge') {
-        setFrameLinkBadge('bridge shut down - start GVG_CPL_V2.1.py to reconnect', 'idle'); bridgeLive = null;
-        setCfgStatus('Bridge shut down. Start GVG_CPL_V2.1.py again, then click the GVG BRIDGE badge in the top bar to reconnect.', 'bad');
+        setFrameLinkBadge('bridge shut down - start GVG_CPL_V2.2.py to reconnect', 'idle'); bridgeLive = null; updateLiveToggle();
+        setCfgStatus('Bridge shut down. Start GVG_CPL_V2.2.py again, then click the GVG BRIDGE badge in the top bar to reconnect.', 'bad');
         showAlert('Bridge is shutting down - all sockets closed.', true);
+        return;
+      }
+      if (msg.action === 'set_live') {
+        liveTogglePending = null;
+        if (msg.config) handleBridgeConfigEvent({ event: 'bridge_config', ...msg.config });   // also refreshes the MODE button
+        updateLiveToggle();
+        showAlert(msg.message || (msg.status === 'success' ? 'Mode switched.' : 'Mode switch failed.'), msg.status === 'success');
         return;
       }
       if (msg.action === 'get_app_config' || msg.action === 'save_app_config') {
@@ -6280,10 +6357,8 @@
         if (msg.status === 'error') {
           if (msg.action === 'aux') undoLastAuxSend();
           showAlert(`Frame command FAILED (${msg.action || 'invalid message'}): ${msg.message}`);
-        } else if (String(msg.message || '').startsWith('dry-run') && Date.now() - (window._lastDryRunAlert || 0) > 10000) {
-          window._lastDryRunAlert = Date.now();
-          showAlert("BRIDGE IS IN DRY-RUN: commands are NOT being sent to the frame. Restart the bridge with --live.");
         }
+        // dry-run replies are expected while in DRY-RUN: no banner here (the MODE button in the top bar already shows the state)
         return;
       }
       if (msg.action === 'source_names') {
@@ -6320,7 +6395,7 @@
 ` + logBox.innerText.slice(0, 2000);
         }
 
-        // Ignore echo only if NT itself just sent a crosspoint/macro command within the last 350ms
+        // Ignore echo only if NAVA itself just sent a crosspoint/macro command within the last 350ms
         if (!isSelectedMe || isNaN(evPgm)) return;                 // other M/E: cached only, buttons untouched
         if (msg.initial) { applyMeTallyToUI(evMe); return; }       // first state after connect / suite change: sync only, never record
         if (performance.now() - lastSelfSentCommandTime < 350) return;
@@ -6384,10 +6459,10 @@
 
       recalculateAllShotDurations();
       scrollSelectedCueIntoView();
-      showAlert(`Recorded Cue ${nextCueNum}: ${getSourceName(sourceNum)} (#${sourceNum})`, true);
+      /* green success banner removed (errors still show) */
     }
 
-    /* REMOTE RECORDIST LAN SYNC & TELEMETRY (bridge: GVG_CPL_V2.1.py) */
+    /* REMOTE RECORDIST LAN SYNC & TELEMETRY (bridge: GVG_CPL_V2.2.py) */
     let remoteTelemetryInterval = null;
 
     function startRemoteRecordistTelemetry() {
@@ -6539,6 +6614,7 @@
     function onCplMeTargetChanged() {
       const me = getSelectedMe();
       syncMeSelectors(me);
+      updateIpBusLabels();       // PGM / PVW bus titles follow the target
       applyMeTallyToUI(me);      // instant, from the cache
       refreshIpAutoRateBox();    // rate last entered for this M/E (blank if none yet)
       refreshIpKeyerRateBox();
@@ -6579,7 +6655,7 @@
         const dry = text.startsWith('DRY-RUN');
         const st = dry ? 'dry' : state;
         lamp.dataset.state = st;
-        lamp.innerText = { ok: 'CONNECTED', warn: 'CONNECTING', bad: 'DISCONNECTED', dry: 'DRY-RUN', idle: 'UNKNOWN' }[st] || 'UNKNOWN';
+        lamp.innerText = { ok: 'CONNECTED', warn: 'CONNECTING' }[st] || 'OFFLINE';   // DRY-RUN is shown by the MODE button, not here
         lamp.title = 'GVG switcher: ' + text + ' (click to open GVG Switcher)';
       }
     }
@@ -6609,7 +6685,10 @@
 
     function handleBridgeConfigEvent(msg) {
       bridgeLive = (msg.live === undefined) ? bridgeLive : !!msg.live;
-      if (msg.live === false) setFrameLinkBadge('DRY-RUN (bridge not started with --live) - nothing is sent to the frame', 'dry');
+      updateLiveToggle();
+      const cfgLive = document.getElementById('cfg_live');
+      if (cfgLive && msg.live !== undefined && !appConfigDirty) cfgLive.value = String(!!msg.live);
+      if (msg.live === false) setFrameLinkBadge('DRY-RUN - nothing is sent to the frame (use the MODE button to go LIVE)', 'dry');
       else if (msg.connected) setFrameLinkBadge(`CONNECTED - Suite ${msg.suite} (${msg.ip})`, 'ok');
       else if (msg.live) setFrameLinkBadge(`connecting (handshake stage ${msg.stage || 0}/9) - Suite ${msg.suite}`, 'warn');
       const suiteSel = document.getElementById('cplSuiteSelect');
@@ -6631,7 +6710,7 @@
       lastBridgeSuite = msg.suite;
 
       if (firstConfig && msg.live === false) {
-        showAlert("Bridge is in DRY-RUN mode: commands are accepted but NOT sent to the switcher (start it with --live).");
+        showAlert("Bridge is in DRY-RUN mode: commands are accepted but NOT sent to the switcher (use the MODE button in the top bar to go LIVE).");
       }
       requestCplFrameStatus();
     }
@@ -6682,7 +6761,7 @@
         if (bridgeWs !== ws) return;
         badge.className = "trigger-badge disabled";
         badge.innerText = "GVG BRIDGE DISCONNECTED";
-        bridgeLive = null;
+        bridgeLive = null; updateLiveToggle();
         // The frame-link state came from the bridge; without the bridge it is unknown and nothing reaches the frame.
         if (opened && appConfigPending) {
           setFrameLinkBadge('bridge restarting with the new config...', 'warn');
@@ -6922,6 +7001,9 @@
       document.getElementById('alertMsg').innerText = msg;
       banner.style.background = isSuccess ? 'var(--accent-green)' : '#b71c1c';
       banner.style.display = 'flex';
+      // auto-hide after 4 seconds; a newer alert restarts the timer
+      clearTimeout(window._alertHideTimer);
+      window._alertHideTimer = setTimeout(() => { banner.style.display = 'none'; }, 4000);
     }
 
     /* BRIDGE SETTINGS (config.json): read from / saved by the bridge, which restarts itself on SAVE & APPLY */
@@ -7028,7 +7110,7 @@
     }
 
     /* APPEARANCE: theme / accent / scale, kept in localStorage of this browser */
-    const UI_PREF_DEFAULTS = { theme: 'dark', accent: 'auto', scale: '1', scaleDetached: '1' };
+    const UI_PREF_DEFAULTS = { theme: 'dark', accent: 'auto', scale: '1', scaleDetached: '1', logo: 'nava' };
     function getUiPref(k) {
       try { return localStorage.getItem('nt_ui_' + k) || UI_PREF_DEFAULTS[k]; } catch (e) { return UI_PREF_DEFAULTS[k]; }
     }
@@ -7036,11 +7118,13 @@
       const root = document.documentElement;
       root.setAttribute('data-theme', getUiPref('theme'));
       root.setAttribute('data-accent', getUiPref('accent'));
+      root.setAttribute('data-logo', getUiPref('logo'));
+      const bl = document.getElementById('brandLogo'); if (bl) bl.setAttribute('aria-label', getUiPref('logo') === 'samba' ? 'SAMBA' : 'NAVA');
       const scale = parseFloat(getUiPref('scale')) || 1;
       document.body.style.zoom = scale === 1 ? '' : String(scale);
       // zoom scales the body, so give it the viewport height in its own (unscaled) pixels
       document.body.style.height = scale === 1 ? '' : (window.innerHeight / scale) + 'px';
-      ['theme', 'accent', 'scale', 'scaleDetached'].forEach(k => { const el = document.getElementById('ui_' + k); if (el) el.value = getUiPref(k); });
+      ['theme', 'accent', 'scale', 'scaleDetached', 'logo'].forEach(k => { const el = document.getElementById('ui_' + k); if (el) el.value = getUiPref(k); });
       try { drawWaveformCanvas(); } catch (e) {}
     }
     function setUiPref(k, v) {
@@ -7059,9 +7143,53 @@
     let bridgeShutdownRequested = false;
     function shutdownBridge() {
       if (!bridgeWs || bridgeWs.readyState !== WebSocket.OPEN) return showAlert("Bridge is not connected.");
-      if (!confirm("Shut down the bridge?\nAll sockets to the frame are closed and nothing reaches the switcher until you start GVG_CPL_V2.1.py again.")) return;
+      if (!confirm("Shut down?\nThe bridge is stopped (all sockets to the frame are closed) and this UI window is closed. Nothing reaches the switcher until you start GVG_CPL_V2.2.py again.")) return;
       bridgeShutdownRequested = true;
       sendCplBridgeJson({ action: "shutdown_bridge" });
+      // give the bridge a moment to receive the command, then close this window
+      setTimeout(closeUiWindow, 700);
+    }
+    function closeUiWindow() {
+      try { window.close(); } catch (e) {}
+      // browsers only let script close windows they opened; if this one stays open, blank it so nothing is left live
+      setTimeout(() => {
+        if (!window.closed) {
+          document.title = 'NAVA - shut down';
+          document.body.innerHTML = '<div style="font-family:sans-serif;color:#ccc;background:#111;height:100vh;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">Bridge shut down. You can close this window.</div>';
+        }
+      }, 400);
+    }
+
+    /* TOP BAR LIVE / DRY-RUN toggle: asks the bridge to switch mode in place (no restart, this page stays connected) */
+    let liveTogglePending = null;   // target live value while waiting for the bridge's answer
+    function updateLiveToggle() {
+      const b = document.getElementById('topLiveToggle');
+      if (!b) return;
+      if (liveTogglePending !== null) { b.dataset.state = 'busy'; b.innerText = 'SWITCHING...'; return; }
+      if (bridgeLive === null || !bridgeWs || bridgeWs.readyState !== WebSocket.OPEN) {
+        b.dataset.state = 'idle'; b.innerText = 'MODE: ?';
+        b.title = 'Connect to the bridge to switch modes';
+      } else if (bridgeLive) {
+        b.dataset.state = 'live'; b.innerText = '● LIVE';
+        b.title = 'Commands are being sent to the frame. Click to switch to DRY-RUN';
+      } else {
+        b.dataset.state = 'dry'; b.innerText = '○ DRY-RUN';
+        b.title = 'Nothing is sent to the frame. Click to switch to LIVE';
+      }
+    }
+    function toggleLiveMode() {
+      if (liveTogglePending !== null) return;
+      if (!bridgeWs || bridgeWs.readyState !== WebSocket.OPEN || bridgeLive === null) return showAlert("Bridge is not connected - cannot switch mode.");
+      const target = !bridgeLive;
+      const msg = target
+        ? "Switch to LIVE mode?\nCommands will be sent to the switcher frame. The bridge keeps running and opens the frame session now."
+        : "Switch to DRY-RUN mode?\nNothing will be sent to the switcher frame. The bridge keeps running and closes the frame session.";
+      if (!confirm(msg)) return;
+      liveTogglePending = target;
+      updateLiveToggle();
+      sendCplBridgeJson({ action: "set_live", live: target });
+      // safety: never leave the button stuck if the bridge does not answer (e.g. an older bridge without set_live)
+      setTimeout(() => { if (liveTogglePending !== null) { liveTogglePending = null; updateLiveToggle(); showAlert("Mode switch got no answer from the bridge - is GVG_CPL_V2_1.py up to date?"); } }, 8000);
     }
 
     /* Quiet auto-reconnect: after SAVE & APPLY the bridge restarts and the socket closes for a few seconds */

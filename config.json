@@ -1,7 +1,7 @@
 {
-  "ip": "127.0.0.2",
-  "version": "20.1.1",
-  "suite": 1,
+  "ip": "10.1.32.10",
+  "version": "17.7.1",
+  "suite": 2,
   "fps": 29.97,
   "name": "NTv2",
   "live": false,
